@@ -12,12 +12,12 @@
 
 - [ ] Bootstrap Django/DRF, React/Vite/TypeScript/Tailwind, Compose/PostgreSQL, environment samples, and health checks.
 - [x] Implement and test the pure backend risk thresholds, load overrides, missing-data state, and lb-to-kg conversion.
-- [ ] Implement and test provider weather unit conversion.
+- [x] Implement and test Open-Meteo hourly weather unit normalization.
 - [x] Implement geometry-based checkpoints and provider-timing/route-distance ETA interpolation.
 - [x] Implement risk-mile summaries and exact lexicographical recommendation ordering with No Travel exclusion.
 - [ ] Add provider-neutral route response contracts and planning-request validation.
 - [ ] Integrate a configurable HGV routing/geocoding adapter; prove routes are distinct and represent short provider output truthfully.
-- [ ] Integrate configurable Open-Meteo access with batching, cache, timestamps, missing-data handling, and commercial-use documentation.
+- [ ] Integrate configurable Open-Meteo HTTP access with batching, cache, request throttling, timestamps, and commercial-use controls.
 - [ ] Build responsive route-planning UI, formatted numeric inputs, autocomplete, route results, and errors/loading states.
 - [ ] Add Leaflet route/checkpoint layers, actual-data heatmap methodology, and forecast timeline.
 - [ ] Add focused frontend/backend tests, accessibility and responsive checks, production build, and end-to-end verification where runtime permits.

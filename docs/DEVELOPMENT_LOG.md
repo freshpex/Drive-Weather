@@ -14,3 +14,5 @@
 - Added 6 checkpoint tests. Re-ran the backend suite: 15/15 passed; `python -m compileall -q apps` and `git diff --check` passed.
 - Added checkpoint-to-segment mile accounting, unknown-forecast miles, weighted average known risk, No Travel route exclusion, and lexicographical recommendation ordering. Routes with no known forecast average sort after measurable routes; a No Travel destination checkpoint still blocks its route.
 - Added 9 recommendation tests for each ordering priority, hard exclusion, all-blocked/no-route states, missing forecast, segment-mile totals, and invalid checkpoints. The full backend suite passes 24/24 tests.
+- Added Open-Meteo response normalization for UTC forecast timestamps, wind km/h to mph, rain plus showers mm to in/hr, and snowfall cm to in/hr. Missing provider values remain null; malformed array lengths and invalid measurements raise a provider-data error.
+- Added 6 weather conversion/normalization tests. The full backend suite passes 30/30 tests.
