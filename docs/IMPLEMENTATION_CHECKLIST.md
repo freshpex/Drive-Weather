@@ -10,7 +10,7 @@
 
 ## Delivery milestones
 
-- [ ] Bootstrap Django/DRF, React/Vite/TypeScript/Tailwind, Compose/PostgreSQL, environment samples, and health checks.
+- [x] Bootstrap Django/DRF, React/Vite/TypeScript/Tailwind, Compose/PostgreSQL, environment samples, and health checks.
 - [x] Implement and test the pure backend risk thresholds, load overrides, missing-data state, and lb-to-kg conversion.
 - [x] Implement and test Open-Meteo hourly weather unit normalization.
 - [x] Implement geometry-based checkpoints and provider-timing/route-distance ETA interpolation.

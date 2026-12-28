@@ -16,3 +16,8 @@
 - Added 9 recommendation tests for each ordering priority, hard exclusion, all-blocked/no-route states, missing forecast, segment-mile totals, and invalid checkpoints. The full backend suite passes 24/24 tests.
 - Added Open-Meteo response normalization for UTC forecast timestamps, wind km/h to mph, rain plus showers mm to in/hr, and snowfall cm to in/hr. Missing provider values remain null; malformed array lengths and invalid measurements raise a provider-data error.
 - Added 6 weather conversion/normalization tests. The full backend suite passes 30/30 tests.
+- Added the Django/DRF operational shell, PostgreSQL-backed Docker Compose services, environment template, and React/Vite/Tailwind frontend shell with Poppins and TanStack Query.
+- Added health, OpenAPI schema, and Swagger UI endpoints. Installed Django auth models required by schema generation and added the analysis package marker needed by test discovery.
+- Rebuilt Compose containers and verified PostgreSQL/backend/frontend health; `/api/health/`, `/api/schema/`, `/api/docs/`, and the frontend return HTTP 200.
+- Verified the backend suite passes 33/33 tests, the frontend TypeScript/Vite production build succeeds, `docker compose config --quiet` succeeds, and `git diff --check` is clean.
+- The frontend is still an application shell; route planning, real provider adapters, map, and interactive forecast are not implemented yet.

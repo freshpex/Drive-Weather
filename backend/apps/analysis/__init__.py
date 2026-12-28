@@ -1,0 +1,1 @@
+"""Weather analysis domain package."""
