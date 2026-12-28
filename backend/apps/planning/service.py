@@ -75,6 +75,7 @@ def route_data(route, points, weather, load, name):
     return {
         "id": name,
         "via": route.via,
+        "timing": "road_steps" if route.anchors else "distance_interpolation",
         "geometry": [[p.latitude, p.longitude] for p in route.points],
         "checkpoints": rows,
         "metrics": [asdict(m) for m in metrics],

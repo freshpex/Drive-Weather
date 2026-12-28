@@ -173,3 +173,33 @@ test("plan error, retry, loading and unavailable future forecast", async ({
   await expect(page.getByText("Recommended", { exact: true })).toHaveCount(0);
   await expect(page.locator("tbody tr").first()).toContainText("Unavailable");
 });
+
+// The HTTP response is changed only in this isolated browser context. The
+// Django suite separately exercises the decision using threshold inputs.
+test("mobile: no recommendation for a blocked destination", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await stops(page);
+  await page.route("**/routes/plan/", async (route) => {
+    const res = await route.fetch();
+    const data: Plan = await res.json();
+    for (const r of data.routes) {
+      const last = r.checkpoints.at(-1)!;
+      last.forecast[0] = { at: last.eta, wind: 60, rain: 0, snow: 0, risk: 4 };
+      r.metrics[0].blocked = true;
+      r.metrics[0].affected_checkpoints++;
+    }
+    data.scenarios[0].route_id = null;
+    data.scenarios[0].explanation =
+      "No safe option was identified because every available route contains a No Travel checkpoint.";
+    await route.fulfill({ response: res, json: data });
+  });
+  await submit(page);
+  await expect(page.getByRole("alert")).toContainText("No safe option");
+  await expect(page.locator(".route-card .danger")).toHaveCount(3);
+  await expect(page.locator(".reason")).toHaveCount(0);
+  await expect(page.locator("tbody tr").last()).toContainText("No Travel");
+  await expect(page.locator(".map-tabs")).not.toContainText("Best");
+});

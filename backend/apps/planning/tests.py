@@ -41,6 +41,14 @@ class PlanningRequestTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("departure_at", response.json())
 
+    def test_rejects_impossible_dates(self):
+        response = self.client.post(
+            self.url,
+            {**self.valid_request, "departure_at": "2027-02-30T18:00:00Z"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_rejects_invalid_coordinates_and_interval(self):
         payload = {
             **self.valid_request,
