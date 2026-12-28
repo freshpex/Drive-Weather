@@ -25,3 +25,7 @@
 ## Provider integration
 
 The retired ORS domain returned HTTP 410. Switched to HeiGIT Photon and openrouteservice driving-hgv. Live Heidelberg to Mannheim returned three geometries (274, 313 and 314 vertices). Batches of UTC Open-Meteo forecasts supply ETA-based comparisons for departure offsets 0 through 48. Incomplete routes and terminal No Travel hazards are excluded. Added HTTP fixture tests and source mounts for local Django development.
+
+## Planner and browser validation
+
+Replaced the service shell with international search, formatted cargo input, unit switching, a trip map, provider-backed comparison cards and checkpoint tables. Enabled Windows bind-mount polling and a same-origin API proxy. Chromium exposed a global SVG rule shrinking the Leaflet overlay; scoped the rule to icons. Verified checkpoint hit boxes, decoded map tiles and live popup updates through +48 hours. Captured screenshots at nine widths from 360 to 1,600 px.

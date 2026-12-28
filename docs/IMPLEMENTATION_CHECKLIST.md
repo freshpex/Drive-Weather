@@ -18,8 +18,8 @@
 - [x] Add provider-neutral route response contracts and planning-request validation.
 - [x] Integrate a configurable HGV routing/geocoding adapter; prove routes are distinct and represent short provider output truthfully.
 - [x] Integrate configurable Open-Meteo HTTP access with batching, cache, request throttling, timestamps, and commercial-use controls.
-- [ ] Build responsive route-planning UI, formatted numeric inputs, autocomplete, route results, and errors/loading states.
-- [ ] Add Leaflet route/checkpoint layers, actual-data heatmap methodology, and forecast timeline.
+- [x] Build responsive route-planning UI, formatted numeric inputs, autocomplete, route results, and errors/loading states.
+- [x] Add Leaflet route/checkpoint layers, actual-data heatmap methodology, and forecast timeline.
 - [ ] Add focused frontend/backend tests, accessibility and responsive checks, production build, and end-to-end verification where runtime permits.
 - [ ] Complete README, development log, provider attribution, deployment instructions, and known limitations.
 - [x] Commit and push verified milestones to the configured development branch.
@@ -31,6 +31,6 @@
 - [x] Route ranking is lexicographical with real segment miles and transparent missing coverage.
 - [x] Geometry-based checkpoint distance and arrival-time weather association are verified.
 - [x] API returns only real route alternatives; no fabricated weather or route data.
-- [ ] Comma formatting round-trips to correct numeric API values without cursor jumps.
-- [ ] Map and forecast slider update from real provider-backed data and clearly show unavailable forecast periods.
+- [x] Comma formatting round-trips to correct numeric API values without cursor jumps.
+- [x] Map and forecast slider update from real provider-backed data and clearly show unavailable forecast periods.
 - [ ] Windows PowerShell setup, Compose health, backend tests, frontend tests, lint/typecheck, and production build are verified.
