@@ -1,1 +1,1 @@
-"""Pure domain logic for route weather analysis."""
+"""Domain logic for route weather analysis."""

@@ -2,11 +2,15 @@
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
+ON_VERCEL = os.getenv("VERCEL") == "1"
+DEBUG = not ON_VERCEL and os.getenv("DJANGO_DEBUG", "true").lower() == "true"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "local-development-only-key")
-if not DEBUG and SECRET_KEY == "local-development-only-key":
+if not DEBUG and (not SECRET_KEY or SECRET_KEY == "local-development-only-key"):
     raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false")
 
 ALLOWED_HOSTS = [
@@ -16,6 +20,15 @@ ALLOWED_HOSTS = [
     )
     if host.strip()
 ]
+if ON_VERCEL:
+    for variable in (
+        "VERCEL_URL",
+        "VERCEL_BRANCH_URL",
+        "VERCEL_PROJECT_PRODUCTION_URL",
+    ):
+        host = os.getenv(variable, "").strip()
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -44,7 +57,16 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DB_ENGINE = os.getenv("DB_ENGINE", "django.db.backends.sqlite3")
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+DB_ENGINE = os.getenv("DB_ENGINE") or (
+    "django.db.backends.postgresql"
+    if DATABASE_URL or os.getenv("DB_HOST")
+    else "django.db.backends.sqlite3"
+)
+if ON_VERCEL and DB_ENGINE.endswith("sqlite3"):
+    raise ImproperlyConfigured(
+        "Configure PostgreSQL with DATABASE_URL or DB_HOST on Vercel."
+    )
 if DB_ENGINE.endswith("sqlite3"):
     DATABASES = {
         "default": {
@@ -61,10 +83,34 @@ else:
             "PASSWORD": os.getenv("DB_PASSWORD", "driveweather-local"),
             "HOST": os.getenv("DB_HOST", "localhost"),
             "PORT": os.getenv("DB_PORT", "5432"),
-            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
+            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "0")),
+            "DISABLE_SERVER_SIDE_CURSORS": True,
             "OPTIONS": {"connect_timeout": 5},
         }
     }
+    if DATABASE_URL:
+        parsed = urlsplit(DATABASE_URL)
+        if parsed.scheme not in ("postgres", "postgresql") or not parsed.hostname:
+            raise ImproperlyConfigured(
+                "DATABASE_URL must be a PostgreSQL connection URL."
+            )
+        DATABASES["default"].update(
+            NAME=unquote(parsed.path.lstrip("/")),
+            USER=unquote(parsed.username or ""),
+            PASSWORD=unquote(parsed.password or ""),
+            HOST=parsed.hostname,
+            PORT=str(parsed.port or 5432),
+        )
+        parameters = parse_qs(parsed.query)
+    else:
+        parameters = {}
+    sslmode = os.getenv("DB_SSLMODE") or parameters.get("sslmode", [None])[0]
+    if not sslmode and ON_VERCEL:
+        sslmode = "require"
+    if sslmode:
+        DATABASES["default"]["OPTIONS"]["sslmode"] = sslmode
+    # Supabase transaction pooling does not support prepared statements.
+    DATABASES["default"]["OPTIONS"]["prepare_threshold"] = None
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"

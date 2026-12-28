@@ -1,5 +1,10 @@
 import type { Plan, Trip, Place } from "../types";
-const base = import.meta.env.VITE_API_BASE_URL ?? "/api";
+export function normalizeApiBase(value?: string): string {
+  const configured = value?.trim().replace(/\/+$/, "") ?? "";
+  if (!configured) return "/api";
+  return configured.endsWith("/api") ? configured : configured + "/api";
+}
+const base = normalizeApiBase(import.meta.env?.VITE_API_BASE_URL);
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(base + path, init);
   const body = await res.json().catch(() => null);
