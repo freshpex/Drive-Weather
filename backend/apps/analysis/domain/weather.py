@@ -1,4 +1,4 @@
-"""Provider-independent weather values and Open-Meteo normalization."""
+"""3rd party Provider weather values and Open-Meteo normalization."""
 
 from __future__ import annotations
 

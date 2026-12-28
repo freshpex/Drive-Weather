@@ -1,4 +1,4 @@
-"""Distance-based route checkpoint generation and ETA interpolation."""
+"""Distance-based route checkpoint generation and ETA."""
 
 from __future__ import annotations
 

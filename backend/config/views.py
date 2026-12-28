@@ -1,4 +1,4 @@
-"""Operational endpoints shared by deployment probes and local development."""
+"""Endpoints shared by our deployment probes and local development."""
 
 from django.db import connection
 from django.db.utils import OperationalError
