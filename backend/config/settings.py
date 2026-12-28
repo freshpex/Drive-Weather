@@ -71,6 +71,7 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+ORS_API_KEY = os.getenv("ORS_API_KEY", "")
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
