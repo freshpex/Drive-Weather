@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import itertools
+from bisect import bisect_left
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from math import asin, atan2, cos, degrees, isfinite, radians, sin, sqrt
-from typing import Sequence
-
 
 EARTH_RADIUS_M = 6_371_008.8
 
@@ -42,8 +43,7 @@ def _distance_m(a: RouteCoordinate, b: RouteCoordinate) -> float:
     delta_lat = lat2 - lat1
     delta_lon = radians(b.longitude - a.longitude)
     haversine = (
-        sin(delta_lat / 2) ** 2
-        + cos(lat1) * cos(lat2) * sin(delta_lon / 2) ** 2
+        sin(delta_lat / 2) ** 2 + cos(lat1) * cos(lat2) * sin(delta_lon / 2) ** 2
     )
     return 2 * EARTH_RADIUS_M * asin(sqrt(min(1.0, haversine)))
 
@@ -82,14 +82,11 @@ def _coordinate_at_distance(
     if distance_m >= cumulative[-1]:
         return points[-1]
 
-    for index in range(1, len(cumulative)):
-        if distance_m <= cumulative[index]:
-            segment_length = cumulative[index] - cumulative[index - 1]
-            if segment_length == 0:
-                return points[index]
-            fraction = (distance_m - cumulative[index - 1]) / segment_length
-            return _interpolate_coordinate(points[index - 1], points[index], fraction)
-    return points[-1]
+    index = bisect_left(cumulative, distance_m)
+    fraction = (distance_m - cumulative[index - 1]) / (
+        cumulative[index] - cumulative[index - 1]
+    )
+    return _interpolate_coordinate(points[index - 1], points[index], fraction)
 
 
 def _elapsed_at_distance(
@@ -101,15 +98,28 @@ def _elapsed_at_distance(
     if not anchors:
         return duration_seconds * distance_m / total_distance_m
 
-    timing = [TimingAnchor(0, 0), *anchors, TimingAnchor(total_distance_m, duration_seconds)]
-    for start, end in zip(timing, timing[1:]):
+    timing = [
+        TimingAnchor(0, 0),
+        *anchors,
+        TimingAnchor(total_distance_m, duration_seconds),
+    ]
+    for start, end in itertools.pairwise(timing):
         if distance_m <= end.distance_m:
             span = end.distance_m - start.distance_m
             if span <= 0:
                 return end.elapsed_seconds
             fraction = (distance_m - start.distance_m) / span
-            return start.elapsed_seconds + fraction * (end.elapsed_seconds - start.elapsed_seconds)
+            return start.elapsed_seconds + fraction * (
+                end.elapsed_seconds - start.elapsed_seconds
+            )
     return duration_seconds
+
+
+def progress(points):
+    cumulative = [0.0]
+    for start, end in itertools.pairwise(points):
+        cumulative.append(cumulative[-1] + _distance_m(start, end))
+    return cumulative
 
 
 def generate_checkpoints(
@@ -141,9 +151,7 @@ def generate_checkpoints(
     if len(points) < 2:
         raise ValueError("route geometry must have non-zero length")
 
-    cumulative = [0.0]
-    for start, end in zip(points, points[1:]):
-        cumulative.append(cumulative[-1] + _distance_m(start, end))
+    cumulative = progress(points)
     total_distance_m = cumulative[-1]
     if total_distance_m <= 0:
         raise ValueError("route geometry must have non-zero length")
@@ -159,8 +167,13 @@ def generate_checkpoints(
             raise ValueError("timing anchors must be inside the route endpoints")
         if anchor.distance_m <= previous_distance:
             raise ValueError("timing anchor distances must be strictly increasing")
-        if anchor.elapsed_seconds < previous_elapsed or anchor.elapsed_seconds > duration_seconds:
-            raise ValueError("timing anchor times must be monotonic and within route duration")
+        if (
+            anchor.elapsed_seconds < previous_elapsed
+            or anchor.elapsed_seconds > duration_seconds
+        ):
+            raise ValueError(
+                "timing anchor times must be monotonic and within route duration"
+            )
         previous_distance = anchor.distance_m
         previous_elapsed = anchor.elapsed_seconds
 

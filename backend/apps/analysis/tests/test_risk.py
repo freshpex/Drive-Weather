@@ -1,7 +1,11 @@
 import unittest
 from decimal import Decimal
 
-from apps.analysis.domain.risk import RiskLevel, assess_weather_risk, pounds_to_kilograms
+from apps.analysis.domain.risk import (
+    RiskLevel,
+    assess_weather_risk,
+    pounds_to_kilograms,
+)
 
 
 def assess(wind=None, rain=None, snow=None, load_lb=0):
@@ -78,7 +82,9 @@ class RiskThresholdTests(unittest.TestCase):
 
     def test_simultaneous_conditions_use_most_serious_level(self):
         self.assertEqual(assess(wind=26, rain="0.25", snow="0.5").level, RiskLevel.HIGH)
-        self.assertEqual(assess(wind=55, rain="0.1", snow="0.5").level, RiskLevel.NO_TRAVEL)
+        self.assertEqual(
+            assess(wind=55, rain="0.1", snow="0.5").level, RiskLevel.NO_TRAVEL
+        )
 
     def test_missing_weather_is_unknown_not_low(self):
         result = assess()
@@ -94,9 +100,8 @@ class RiskThresholdTests(unittest.TestCase):
 
     def test_invalid_measurements_and_load_are_rejected(self):
         for value in (-1, "NaN", "Infinity", "bad"):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    assess(wind=value)
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                assess(wind=value)
         with self.assertRaises(ValueError):
             assess(load_lb=-1)
 

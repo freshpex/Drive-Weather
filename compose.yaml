@@ -30,8 +30,14 @@ services:
       DB_PORT: 5432
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       API_ANON_RATE: ${API_ANON_RATE:-120/hour}
+      ORS_BASE: ${ORS_BASE:-https://api.heigit.org/openrouteservice/v2}
+      PHOTON_URL: ${PHOTON_URL:-https://api.heigit.org/photon/v1/api}
+      COMMERCIAL_USE: ${COMMERCIAL_USE:-false}
       ORS_API_KEY: ${ORS_API_KEY:-}
       OPEN_METEO_API_BASE_URL: ${OPEN_METEO_API_BASE_URL:-https://api.open-meteo.com/v1/forecast}
+    volumes:
+      - ./backend/apps:/app/apps:ro
+      - ./backend/config:/app/config:ro
     ports:
       - "8000:8000"
     depends_on:

@@ -14,7 +14,7 @@ def route(route_id, levels, travel_minutes, miles=100):
     distances = [index * total_m / (len(levels) - 1) for index in range(len(levels))]
     checkpoints = tuple(
         CheckpointRisk(distance_m=distance, level=level)
-        for distance, level in zip(distances, levels)
+        for distance, level in zip(distances, levels, strict=True)
     )
     return evaluate_route(route_id, total_m, travel_minutes * 60, checkpoints)
 
@@ -26,8 +26,12 @@ class RecommendationTests(unittest.TestCase):
         self.assertEqual(recommend_route([severe, quicker]).route_id, "quicker")
 
     def test_high_miles_are_compared_only_after_severe_miles(self):
-        high_risk = route("high-risk", [RiskLevel.HIGH, RiskLevel.LOW, RiskLevel.LOW], 300)
-        no_high = route("no-high", [RiskLevel.MODERATE, RiskLevel.MODERATE, RiskLevel.LOW], 100)
+        high_risk = route(
+            "high-risk", [RiskLevel.HIGH, RiskLevel.LOW, RiskLevel.LOW], 300
+        )
+        no_high = route(
+            "no-high", [RiskLevel.MODERATE, RiskLevel.MODERATE, RiskLevel.LOW], 100
+        )
         self.assertEqual(recommend_route([high_risk, no_high]).route_id, "no-high")
 
     def test_average_risk_precedes_travel_time(self):
@@ -41,7 +45,9 @@ class RecommendationTests(unittest.TestCase):
             [RiskLevel.LOW, RiskLevel.MODERATE, RiskLevel.MODERATE, RiskLevel.SEVERE],
             100,
         )
-        self.assertEqual(recommend_route([faster, lower_average]).route_id, "lower-average")
+        self.assertEqual(
+            recommend_route([faster, lower_average]).route_id, "lower-average"
+        )
 
     def test_travel_time_breaks_risk_ties(self):
         later = route("later", [RiskLevel.LOW, RiskLevel.LOW], 200)
@@ -68,6 +74,12 @@ class RecommendationTests(unittest.TestCase):
         self.assertIsNone(result.average_risk)
         self.assertIn("Forecast unavailable", recommend_route([result]).explanation)
 
+    def test_missing_destination_is_not_preferred_over_measured_risk(self):
+        partial = route("partial", [RiskLevel.LOW, None], 10)
+        measured = route("measured", [RiskLevel.SEVERE, RiskLevel.LOW], 900)
+        self.assertIsNone(recommend_route([partial]).route_id)
+        self.assertEqual(recommend_route([partial, measured]).route_id, "measured")
+
     def test_segment_miles_account_for_the_entire_route(self):
         result = route(
             "mixed",
@@ -76,7 +88,10 @@ class RecommendationTests(unittest.TestCase):
             miles=60,
         )
         self.assertAlmostEqual(
-            result.low_miles + result.moderate_miles + result.high_miles + result.severe_miles,
+            result.low_miles
+            + result.moderate_miles
+            + result.high_miles
+            + result.severe_miles,
             60,
         )
         self.assertEqual(result.affected_checkpoints, 3)
@@ -87,7 +102,10 @@ class RecommendationTests(unittest.TestCase):
                 "bad",
                 100_000,
                 100,
-                (CheckpointRisk(1, RiskLevel.LOW), CheckpointRisk(100_000, RiskLevel.LOW)),
+                (
+                    CheckpointRisk(1, RiskLevel.LOW),
+                    CheckpointRisk(100_000, RiskLevel.LOW),
+                ),
             )
 
 

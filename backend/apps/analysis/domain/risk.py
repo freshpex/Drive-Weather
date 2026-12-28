@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import IntEnum
-from typing import Mapping
 
 
 class RiskLevel(IntEnum):
@@ -24,8 +24,8 @@ class WeatherRisk:
 
 
 _KG_PER_LB = Decimal("0.45359237")
-_LOAD_30K_KG = Decimal("30000") * _KG_PER_LB
-_LOAD_40K_KG = Decimal("40000") * _KG_PER_LB
+_LOAD_30K_KG = Decimal(30000) * _KG_PER_LB
+_LOAD_40K_KG = Decimal(40000) * _KG_PER_LB
 
 
 def pounds_to_kilograms(pounds: Decimal | int | str) -> Decimal:
@@ -33,7 +33,7 @@ def pounds_to_kilograms(pounds: Decimal | int | str) -> Decimal:
     return value * _KG_PER_LB
 
 
-def _nonnegative_decimal(value: Decimal | int | float | str, name: str) -> Decimal:
+def _nonnegative_decimal(value: Decimal | float | str, name: str) -> Decimal:
     if isinstance(value, bool):
         raise ValueError(f"{name} must be a non-negative number")
     try:
@@ -87,10 +87,10 @@ def _snow_level(inches_per_hour: Decimal) -> RiskLevel:
 
 def assess_weather_risk(
     *,
-    wind_mph: Decimal | int | float | str | None,
-    rain_in_per_hour: Decimal | int | float | str | None,
-    snow_in_per_hour: Decimal | int | float | str | None,
-    load_kg: Decimal | int | float | str,
+    wind_mph: Decimal | float | str | None,
+    rain_in_per_hour: Decimal | float | str | None,
+    snow_in_per_hour: Decimal | float | str | None,
+    load_kg: Decimal | float | str,
 ) -> WeatherRisk:
     """Return the most serious available condition; missing data is never low risk."""
     truck_load = _nonnegative_decimal(load_kg, "load weight")

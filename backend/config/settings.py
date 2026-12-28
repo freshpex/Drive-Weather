@@ -3,7 +3,6 @@
 import os
 from pathlib import Path
 
-
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.getenv("DJANGO_DEBUG", "true").lower() == "true"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "local-development-only-key")
@@ -12,7 +11,9 @@ if not DEBUG and SECRET_KEY == "local-development-only-key":
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend").split(",")
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,backend").split(
+        ","
+    )
     if host.strip()
 ]
 
@@ -71,7 +72,15 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-ORS_API_KEY = os.getenv("ORS_API_KEY", "")
+ORS_API_KEY = os.getenv("ORS_API_KEY", "").strip()
+ORS_BASE = os.getenv("ORS_BASE", "https://api.heigit.org/openrouteservice/v2").rstrip(
+    "/"
+)
+PHOTON_URL = os.getenv("PHOTON_URL", "https://api.heigit.org/photon/v1/api")
+WEATHER_URL = os.getenv(
+    "OPEN_METEO_API_BASE_URL", "https://api.open-meteo.com/v1/forecast"
+)
+COMMERCIAL_USE = os.getenv("COMMERCIAL_USE", "false").lower() == "true"
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()

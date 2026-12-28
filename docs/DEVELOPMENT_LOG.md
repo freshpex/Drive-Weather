@@ -21,3 +21,7 @@
 - Rebuilt Compose containers and verified PostgreSQL/backend/frontend health; `/api/health/`, `/api/schema/`, `/api/docs/`, and the frontend return HTTP 200.
 - Verified the backend suite passes 33/33 tests, the frontend TypeScript/Vite production build succeeds, `docker compose config --quiet` succeeds, and `git diff --check` is clean.
 - The frontend is still an application shell; route planning, real provider adapters, map, and interactive forecast are not implemented yet.
+
+## Provider integration
+
+The retired ORS domain returned HTTP 410. Switched to HeiGIT Photon and openrouteservice driving-hgv. Live Heidelberg to Mannheim returned three geometries (274, 313 and 314 vertices). Batches of UTC Open-Meteo forecasts supply ETA-based comparisons for departure offsets 0 through 48. Incomplete routes and terminal No Travel hazards are excluded. Added HTTP fixture tests and source mounts for local Django development.

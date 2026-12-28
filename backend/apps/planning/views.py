@@ -1,39 +1,33 @@
-"""Route planning endpoint with explicit provider readiness behavior."""
-
-from django.conf import settings
-from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import PlanningRequestSerializer
+from .providers.geocoding import places
+from .serializers import LocationInputSerializer, PlanningRequestSerializer
+from .service import plan_trip
+
+
+class SearchView(APIView):
+    @extend_schema(
+        parameters=[OpenApiParameter("q", str, required=True)],
+        responses=LocationInputSerializer(many=True),
+    )
+    def get(self, request):
+        query = serializers.CharField(min_length=3, max_length=150).run_validation(
+            request.query_params.get("q")
+        )
+        return Response(places(query))
 
 
 class PlanRoutesView(APIView):
     @extend_schema(
         request=PlanningRequestSerializer,
-        responses={
-            501: {"type": "object", "properties": {"code": {"type": "string"}}},
-            503: {"type": "object", "properties": {"code": {"type": "string"}}},
-        },
+        responses={200: dict, 422: dict, 502: dict, 503: dict},
         operation_id="plan_routes",
-        summary="Compare weather conditions for available truck routes",
+        summary="Compare truck routes at departure and 48 hourly offsets",
     )
     def post(self, request):
         serializer = PlanningRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        if not getattr(settings, "ORS_API_KEY", ""):
-            return Response(
-                {
-                    "code": "routing_provider_unconfigured",
-                    "detail": "Route planning is unavailable because no routing provider is configured.",
-                },
-            status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-        return Response(
-            {
-                "code": "routing_provider_unavailable",
-                "detail": "The configured routing provider is not available to this application yet.",
-            },
-            status=status.HTTP_501_NOT_IMPLEMENTED,
-        )
+        return Response(plan_trip(serializer.validated_data))

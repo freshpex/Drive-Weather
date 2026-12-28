@@ -19,9 +19,7 @@ class CheckpointTests(unittest.TestCase):
         self.total = 2 * 27_798.7
 
     def test_samples_geometry_by_cumulative_distance_and_includes_endpoints(self):
-        checkpoints = generate_checkpoints(
-            self.route, 20_000, self.departure, 7_200
-        )
+        checkpoints = generate_checkpoints(self.route, 20_000, self.departure, 7_200)
         self.assertEqual([item.sequence for item in checkpoints], [0, 1, 2, 3])
         self.assertAlmostEqual(checkpoints[-1].distance_m, self.total, delta=30)
         self.assertEqual(checkpoints[0].coordinate, self.route[0])
@@ -29,9 +27,7 @@ class CheckpointTests(unittest.TestCase):
         self.assertAlmostEqual(checkpoints[1].coordinate.longitude, 0.180, delta=0.002)
 
     def test_eta_interpolates_by_route_progress_when_timing_is_unavailable(self):
-        checkpoints = generate_checkpoints(
-            self.route, 20_000, self.departure, 7_200
-        )
+        checkpoints = generate_checkpoints(self.route, 20_000, self.departure, 7_200)
         self.assertAlmostEqual(
             (checkpoints[1].estimated_arrival - self.departure).total_seconds(),
             20_000 / self.total * 7_200,
@@ -69,21 +65,22 @@ class CheckpointTests(unittest.TestCase):
             (self.route, 10, datetime(2026, 12, 28), 100),
         ]
         for route, interval, departure, duration in cases:
-            with self.subTest(interval=interval, duration=duration):
-                with self.assertRaises(ValueError):
-                    generate_checkpoints(route, interval, departure, duration)
+            with (
+                self.subTest(interval=interval, duration=duration),
+                self.assertRaises(ValueError),
+            ):
+                generate_checkpoints(route, interval, departure, duration)
 
     def test_invalid_timing_anchors_are_rejected(self):
         for anchor in (TimingAnchor(20_000, 8_000), TimingAnchor(20_000, float("nan"))):
-            with self.subTest(anchor=anchor):
-                with self.assertRaises(ValueError):
-                    generate_checkpoints(
-                        self.route,
-                        20_000,
-                        self.departure,
-                        7_200,
-                        timing_anchors=(anchor,),
-                    )
+            with self.subTest(anchor=anchor), self.assertRaises(ValueError):
+                generate_checkpoints(
+                    self.route,
+                    20_000,
+                    self.departure,
+                    7_200,
+                    timing_anchors=(anchor,),
+                )
 
 
 if __name__ == "__main__":

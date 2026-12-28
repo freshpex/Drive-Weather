@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-from typing import Any, Mapping
-
+from typing import Any
 
 _KM_PER_MILE = Decimal("1.609344")
 _MM_PER_INCH = Decimal("25.4")
@@ -19,6 +19,7 @@ class WeatherSample:
     wind_mph: Decimal | None
     rain_in_per_hour: Decimal | None
     snow_in_per_hour: Decimal | None
+    partial_rain: bool = False
 
 
 class WeatherPayloadError(ValueError):
@@ -33,7 +34,9 @@ def _optional_nonnegative_decimal(value: Any, field: str) -> Decimal | None:
     try:
         number = Decimal(str(value))
     except (InvalidOperation, ValueError):
-        raise WeatherPayloadError(f"{field} must be a non-negative number or null") from None
+        raise WeatherPayloadError(
+            f"{field} must be a non-negative number or null"
+        ) from None
     if not number.is_finite() or number < 0:
         raise WeatherPayloadError(f"{field} must be a non-negative finite number")
     return number
@@ -60,7 +63,9 @@ def _forecast_time(value: Any) -> datetime:
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:
-        raise WeatherPayloadError("forecast time must be a valid ISO 8601 value") from None
+        raise WeatherPayloadError(
+            "forecast time must be a valid ISO 8601 value"
+        ) from None
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
@@ -71,11 +76,15 @@ def _array(hourly: Mapping[str, Any], name: str, count: int) -> list[Any]:
     if values is None:
         return [None] * count
     if not isinstance(values, list) or len(values) != count:
-        raise WeatherPayloadError(f"hourly field {name} must match the time array length")
+        raise WeatherPayloadError(
+            f"hourly field {name} must match the time array length"
+        )
     return values
 
 
-def normalize_open_meteo_hourly(payload: Mapping[str, Any]) -> tuple[WeatherSample, ...]:
+def normalize_open_meteo_hourly(
+    payload: Mapping[str, Any],
+) -> tuple[WeatherSample, ...]:
     """Normalize Open-Meteo hourly arrays requested in km/h, mm, and cm.
 
     Rain and showers are summed as liquid precipitation for the same hourly
@@ -103,11 +112,10 @@ def normalize_open_meteo_hourly(payload: Mapping[str, Any]) -> tuple[WeatherSamp
         samples.append(
             WeatherSample(
                 forecast_at=_forecast_time(time_value),
+                partial_rain=rain is None or shower is None,
                 wind_mph=kmh_to_mph(winds[index]),
                 rain_in_per_hour=(
-                    mm_per_hour_to_inches_per_hour(liquid_mm)
-                    if has_rain_data
-                    else None
+                    mm_per_hour_to_inches_per_hour(liquid_mm) if has_rain_data else None
                 ),
                 snow_in_per_hour=cm_per_hour_to_inches_per_hour(snows[index]),
             )

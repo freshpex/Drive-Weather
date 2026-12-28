@@ -11,5 +11,7 @@ def health_check(_request):
     try:
         connection.ensure_connection()
     except OperationalError:
-        return JsonResponse({"status": "unavailable", "database": "unavailable"}, status=503)
+        return JsonResponse(
+            {"status": "unavailable", "database": "unavailable"}, status=503
+        )
     return JsonResponse({"status": "ok", "database": "ok"})

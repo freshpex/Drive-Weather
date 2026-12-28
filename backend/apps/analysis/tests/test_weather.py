@@ -13,9 +13,9 @@ from apps.analysis.domain.weather import (
 
 class WeatherNormalizationTests(unittest.TestCase):
     def test_unit_conversions_use_exact_factors(self):
-        self.assertEqual(kmh_to_mph(Decimal("80.4672")), Decimal("50"))
-        self.assertEqual(mm_per_hour_to_inches_per_hour("25.4"), Decimal("1"))
-        self.assertEqual(cm_per_hour_to_inches_per_hour("2.54"), Decimal("1"))
+        self.assertEqual(kmh_to_mph(Decimal("80.4672")), Decimal(50))
+        self.assertEqual(mm_per_hour_to_inches_per_hour("25.4"), Decimal(1))
+        self.assertEqual(cm_per_hour_to_inches_per_hour("2.54"), Decimal(1))
 
     def test_missing_values_remain_missing(self):
         self.assertIsNone(kmh_to_mph(None))
@@ -34,12 +34,14 @@ class WeatherNormalizationTests(unittest.TestCase):
                 }
             }
         )
-        self.assertEqual(samples[0].forecast_at, datetime(2026, 12, 28, 8, tzinfo=timezone.utc))
-        self.assertEqual(samples[0].wind_mph, Decimal("50"))
-        self.assertEqual(samples[0].rain_in_per_hour, Decimal("1"))
-        self.assertEqual(samples[0].snow_in_per_hour, Decimal("1"))
+        self.assertEqual(
+            samples[0].forecast_at, datetime(2026, 12, 28, 8, tzinfo=timezone.utc)
+        )
+        self.assertEqual(samples[0].wind_mph, Decimal(50))
+        self.assertEqual(samples[0].rain_in_per_hour, Decimal(1))
+        self.assertEqual(samples[0].snow_in_per_hour, Decimal(1))
         self.assertIsNone(samples[1].wind_mph)
-        self.assertEqual(samples[1].rain_in_per_hour, Decimal("0"))
+        self.assertEqual(samples[1].rain_in_per_hour, Decimal(0))
         self.assertIsNone(samples[1].snow_in_per_hour)
 
     def test_missing_rain_and_showers_are_not_reported_as_zero(self):

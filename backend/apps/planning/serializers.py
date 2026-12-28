@@ -14,9 +14,14 @@ class OffsetDateTimeField(DateTimeField):
 
     def to_internal_value(self, value):
         if isinstance(value, str):
-            parsed = parse_datetime(value)
+            try:
+                parsed = parse_datetime(value)
+            except ValueError:
+                parsed = None
             if parsed is None or not is_aware(parsed):
-                raise ValidationError("Include a UTC offset or timezone in departure_at.")
+                raise ValidationError(
+                    "Include a UTC offset or timezone in departure_at."
+                )
         result = super().to_internal_value(value)
         if not is_aware(result):
             raise ValidationError("Include a UTC offset or timezone in departure_at.")
@@ -26,13 +31,13 @@ class OffsetDateTimeField(DateTimeField):
 class LocationInputSerializer(serializers.Serializer):
     label = serializers.CharField(max_length=200, trim_whitespace=True)
     latitude = serializers.DecimalField(
-        max_digits=9, decimal_places=6, min_value=Decimal("-90"), max_value=Decimal("90")
+        max_digits=9, decimal_places=6, min_value=Decimal(-90), max_value=Decimal(90)
     )
     longitude = serializers.DecimalField(
         max_digits=9,
         decimal_places=6,
-        min_value=Decimal("-180"),
-        max_value=Decimal("180"),
+        min_value=Decimal(-180),
+        max_value=Decimal(180),
     )
     country_code = serializers.CharField(max_length=2, required=False, allow_blank=True)
 
@@ -44,8 +49,8 @@ class PlanningRequestSerializer(serializers.Serializer):
     load_weight = serializers.DecimalField(
         max_digits=9,
         decimal_places=2,
-        min_value=Decimal("0"),
-        max_value=Decimal("200000"),
+        min_value=Decimal(0),
+        max_value=Decimal(200000),
     )
     load_unit = serializers.ChoiceField(choices=("lb", "kg"))
     checkpoint_interval = serializers.ChoiceField(choices=(10, 25, 50))
@@ -58,5 +63,7 @@ class PlanningRequestSerializer(serializers.Serializer):
             origin["latitude"] == destination["latitude"]
             and origin["longitude"] == destination["longitude"]
         ):
-            raise ValidationError({"destination": "Choose a destination different from the origin."})
+            raise ValidationError(
+                {"destination": "Choose a destination different from the origin."}
+            )
         return attrs

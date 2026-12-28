@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Sequence
 from dataclasses import dataclass
 from math import isfinite
-from typing import Sequence
 
 from .risk import RiskLevel
-
 
 METERS_PER_MILE = 1609.344
 
@@ -43,6 +43,7 @@ class RouteMetrics:
     affected_checkpoints: int
     no_travel_segments: tuple[NoTravelSegment, ...]
     blocked: bool
+    incomplete: bool
 
 
 @dataclass(frozen=True)
@@ -92,14 +93,12 @@ def evaluate_route(
     weighted_risk = 0.0
     known_miles = 0.0
 
-    for start, end in zip(checkpoints, checkpoints[1:]):
+    for start, end in itertools.pairwise(checkpoints):
         segment_miles = (end.distance_m - start.distance_m) / METERS_PER_MILE
         if start.level is None:
             unknown_miles += segment_miles
         elif start.level == RiskLevel.NO_TRAVEL:
-            no_travel_segments.append(
-                NoTravelSegment(start.distance_m, end.distance_m)
-            )
+            no_travel_segments.append(NoTravelSegment(start.distance_m, end.distance_m))
         else:
             miles_by_level[start.level] += segment_miles
             weighted_risk += int(start.level) * segment_miles
@@ -129,10 +128,11 @@ def evaluate_route(
         affected_checkpoints=affected,
         no_travel_segments=tuple(no_travel_segments),
         blocked=has_no_travel_checkpoint,
+        incomplete=any(c.level is None for c in checkpoints),
     )
 
 
-def _rank_key(route: RouteMetrics) -> tuple[float, float, float, float]:
+def rank_key(route: RouteMetrics) -> tuple[float, float, float, float]:
     return (
         route.severe_miles,
         route.high_miles,
@@ -144,7 +144,9 @@ def _rank_key(route: RouteMetrics) -> tuple[float, float, float, float]:
 def recommend_route(routes: Sequence[RouteMetrics]) -> RouteRecommendation:
     """Choose a safe route by the mandated lexicographical metric priority."""
     if not routes:
-        return RouteRecommendation(None, "No route options were returned by the provider.")
+        return RouteRecommendation(
+            None, "No route options were returned by the provider."
+        )
 
     safe_routes = [route for route in routes if not route.blocked]
     if not safe_routes:
@@ -153,7 +155,13 @@ def recommend_route(routes: Sequence[RouteMetrics]) -> RouteRecommendation:
             "No safe option was identified because every available route contains a No Travel checkpoint.",
         )
 
-    selected = min(safe_routes, key=_rank_key)
+    eligible = [route for route in safe_routes if not route.incomplete]
+    if not eligible:
+        return RouteRecommendation(
+            None,
+            "Forecast unavailable at one or more checkpoints on every unblocked route. No recommendation.",
+        )
+    selected = min(eligible, key=rank_key)
     average_risk = (
         f"{selected.average_risk:.2f} over known forecast miles"
         if selected.average_risk is not None
@@ -165,6 +173,4 @@ def recommend_route(routes: Sequence[RouteMetrics]) -> RouteRecommendation:
         f"average risk {average_risk}, "
         f"and {selected.travel_time_seconds / 60:.0f} min."
     )
-    if selected.unknown_miles:
-        explanation += f" Forecast unavailable for {selected.unknown_miles:.1f} mi."
     return RouteRecommendation(selected.route_id, explanation)
