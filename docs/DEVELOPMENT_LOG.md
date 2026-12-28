@@ -1,0 +1,12 @@
+# Development Log
+
+## December 28, 2026
+
+- Inspected the local checkout: no application files, dependency manifests, tests, or Docker setup exist. The initial state had an unborn `main`; the configured origin advertised no branches. The referenced `christ-mercyland-frontend/playwright.config.ts` is absent.
+- A concurrent workspace update established branch `feature/drive-weather-foundation` and a single initial commit containing only the existing README. Preserved that branch and README.
+- Recorded the proposed architecture, provider feasibility, domain methodology, design direction, and initial risk register in `ARCHITECTURE.md`.
+- Recorded delivery milestones and acceptance gates in `IMPLEMENTATION_CHECKLIST.md`.
+- Provider constraints: OpenRouteService supports HGV routing and requests up to three alternatives, but actual output can be fewer; hosted Open-Meteo free API is non-commercial; public Nominatim is not suitable for autocomplete; OSM community tiles are not an unlimited production service.
+- Local toolchain check: Docker Compose v2.40.3 and Docker Engine 29.1.2 are available; Node v22.14.0/npm 10.9.2 and Python 3.10.11 are available. The `py` launcher is not installed.
+- Implemented the first pure backend domain slice in `backend/apps/analysis/domain/risk.py`: Decimal-based wind/rain/snow classification, strict 30,000/40,000 lb load overrides using SI internal load, explicit unknown risk for fully missing weather, and invalid/negative value rejection.
+- Added 9 Python `unittest` cases covering all risk boundaries, load boundaries, condition aggregation, missing data, invalid values, light/zero loads, and exact lb-to-kg conversion. Verified with `python -m unittest discover -s apps/analysis/tests -v` from `backend/`: 9/9 passed.

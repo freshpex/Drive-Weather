@@ -1,0 +1,34 @@
+# Implementation Checklist
+
+## Initial assessment
+
+- [x] Inspect the entire local checkout, Git state, branch, remote, and configurations.
+- [x] Confirm the checkout has no tracked application files or inherited Docker configuration.
+- [x] Research routing, weather, geocoding, and map feasibility and record limitations.
+- [x] Record architecture, layout, methodology, and risk register in `ARCHITECTURE.md`.
+- [x] Confirm and use the dedicated `feature/drive-weather-foundation` development branch.
+
+## Delivery milestones
+
+- [ ] Bootstrap Django/DRF, React/Vite/TypeScript/Tailwind, Compose/PostgreSQL, environment samples, and health checks.
+- [x] Implement and test the pure backend risk thresholds, load overrides, missing-data state, and lb-to-kg conversion.
+- [ ] Implement and test provider weather unit conversion, segment accounting, and exact recommendation ordering.
+- [ ] Implement geometry-based checkpoints, route duration interpolation, provider-neutral response contracts, and validation.
+- [ ] Integrate a configurable HGV routing/geocoding adapter; prove routes are distinct and represent short provider output truthfully.
+- [ ] Integrate configurable Open-Meteo access with batching, cache, timestamps, missing-data handling, and commercial-use documentation.
+- [ ] Build responsive route-planning UI, formatted numeric inputs, autocomplete, route results, and errors/loading states.
+- [ ] Add Leaflet route/checkpoint layers, actual-data heatmap methodology, and forecast timeline.
+- [ ] Add focused frontend/backend tests, accessibility and responsive checks, production build, and end-to-end verification where runtime permits.
+- [ ] Complete README, development log, provider attribution, deployment instructions, and known limitations.
+- [ ] Commit coherent, tested milestones; do not push without explicit authorization and a suitable remote branch.
+
+## Acceptance gates
+
+- [ ] Risk boundaries and load thresholds are tested at exact edges.
+- [ ] No Travel is categorical and cannot be recommended.
+- [ ] Route ranking is lexicographical with real segment miles and transparent missing coverage.
+- [ ] Geometry-based checkpoint distance and arrival-time weather association are verified.
+- [ ] API returns only real route alternatives; no fabricated weather or route data.
+- [ ] Comma formatting round-trips to correct numeric API values without cursor jumps.
+- [ ] Map and forecast slider update from real provider-backed data and clearly show unavailable forecast periods.
+- [ ] Windows PowerShell setup, Compose health, backend tests, frontend tests, lint/typecheck, and production build are verified.
