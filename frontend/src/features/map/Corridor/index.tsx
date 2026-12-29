@@ -34,11 +34,11 @@ export default memo(function Corridor({
           return (
             <Polyline
               key={i}
+              className="heat-segment"
               positions={segment}
               interactive={false}
               pathOptions={{
                 color: colors[risk],
-                className: "heat-segment",
                 weight: 21,
                 opacity: 0.45,
                 dashArray: risk === 5 ? "4 9" : undefined,
@@ -52,10 +52,10 @@ export default memo(function Corridor({
         return (
           <CircleMarker
             key={i}
+            className="checkpoint"
             center={p.position}
             radius={i === 0 || i === points.length - 1 ? 9 : 7}
             pathOptions={{
-              className: "checkpoint",
               color: "#fff",
               weight: 2.5,
               fillColor: colors[risk],

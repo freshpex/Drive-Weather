@@ -82,6 +82,12 @@ test("live HGV alternatives, corridor, forecasts and responsive trip review", as
   );
   const cards = page.locator(".route-card");
   await expect(cards).toHaveCount(3);
+  await expect(page.locator(".heat-segment")).toHaveCount(
+    data.routes[0].checkpoints.length - 1,
+  );
+  await expect(page.locator(".checkpoint")).toHaveCount(
+    data.routes[0].checkpoints.length,
+  );
   await cards.nth(1).click();
   await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "true");
   await expect
